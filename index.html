@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AcademIQ — Plataforma de Tutorías (Demo)</title>
+  <style>
+    :root{--bg:#f6f7fb;--card:#ffffff;--accent:#0b3b5b;--muted:#6b7280}
+    *{box-sizing:border-box;font-family:Inter, system-ui, Arial, sans-serif}
+    body{margin:0;background:linear-gradient(180deg,var(--bg),#eef3fb);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .container{width:100%;max-width:1100px}
+    .card{background:var(--card);border-radius:12px;box-shadow:0 8px 30px rgba(11,59,91,0.06);overflow:hidden}
+
+    /* Header / nav */
+    header{display:flex;align-items:center;gap:16px;padding:18px 22px;border-bottom:1px solid #eef2f6}
+    .logo{display:flex;gap:12px;align-items:center}
+    .logo img{width:56px;height:56px;object-fit:contain;border-radius:8px}
+    .brand{font-weight:700;color:var(--accent);font-size:20px}
+    .tag{color:var(--muted);font-size:13px}
+
+    /* Two column layout */
+    .main{display:grid;grid-template-columns:360px 1fr;gap:24px;padding:22px}
+
+    /* Left - auth */
+    .auth{padding:18px}
+    .auth h2{margin:0 0 8px}
+    .auth p{margin:0 0 16px;color:var(--muted)}
+    .form-group{margin-bottom:12px}
+    input[type=text], input[type=password]{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #e6e9ef;font-size:15px}
+    .btn{display:inline-block;padding:10px 14px;border-radius:8px;background:var(--accent);color:white;border:none;cursor:pointer;font-weight:600}
+    .btn.ghost{background:transparent;border:1px solid #d7e0eb;color:var(--accent)}
+    .hint{font-size:13px;color:var(--muted);margin-top:8px}
+
+    /* Right - dashboard */
+    .dashboard{padding:18px}
+    .welcome{display:flex;align-items:center;justify-content:space-between}
+    .courses-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:14px}
+    .course{background:linear-gradient(180deg,#fff,#fbfdff);padding:12px;border-radius:10px;border:1px solid #eef4fa}
+    .course h3{margin:0 0 6px;font-size:16px}
+    .course p{margin:0;color:var(--muted);font-size:13px}
+    .course .meta{margin-top:10px;display:flex;justify-content:space-between;align-items:center}
+
+    /* utilities */
+    .hidden{display:none}
+    .center{display:flex;align-items:center;justify-content:center}
+
+    footer{padding:12px 22px;border-top:1px solid #eef2f6;color:var(--muted);font-size:13px}
+
+    /* responsive */
+    @media (max-width:800px){
+      .main{grid-template-columns:1fr;}
+      header{flex-direction:column;align-items:flex-start;gap:8px}
+      .logo img{width:48px;height:48px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <header>
+        <div class="logo">
+          <!-- Reemplaza 'assets/img/AcademIQ.png' por tu logo real -->
+          <img src="assets/img/AcademIQ.png" alt="AcademIQ logo" id="logoImg">
+          <div>
+            <div class="brand">AcademIQ</div>
+            <div class="tag">Tutorías universitarias • Matemáticas • Programación • Administración</div>
+          </div>
+        </div>
+        <div style="margin-left:auto" id="userSummary" class="hidden">
+          <div style="text-align:right">
+            <div id="userName" style="font-weight:700"></div>
+            <div style="font-size:13px;color:var(--muted)">Estudiante</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="main">
+        <!-- LEFT: Login -->
+        <aside class="auth">
+          <h2>Iniciar sesión</h2>
+          <p>Accede para entrar a la plataforma de tutorías.</p>
+
+          <div id="loginBox">
+            <div class="form-group">
+              <label>Correo o usuario</label>
+              <input id="inputUser" type="text" placeholder="ej: juan.perez" />
+            </div>
+            <div class="form-group">
+              <label>Contraseña</label>
+              <input id="inputPass" type="password" placeholder="••••••••" />
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn" id="btnLogin">Entrar</button>
+              <button class="btn ghost" id="btnDemo">Demo</button>
+            </div>
+            <div class="hint">Usuario demo: <strong>estudiante</strong> / contraseña: <strong>academiq</strong></div>
+          </div>
+
+          <div id="loggedBox" class="hidden">
+            <p>Has iniciado sesión correctamente.</p>
+            <button class="btn" id="btnLogout">Cerrar sesión</button>
+          </div>
+        </aside>
+
+        <!-- RIGHT: Dashboard -->
+        <section class="dashboard">
+          <div class="welcome">
+            <div>
+              <h2 id="welcomeTitle">Bienvenido/a a AcademIQ</h2>
+              <div id="welcomeSub" style="color:var(--muted)">Inicia sesión para ver tus cursos.</div>
+            </div>
+            <div>
+              <button class="btn" id="btnCreate">Crear clase</button>
+            </div>
+          </div>
+
+          <!-- Courses area -->
+          <div id="coursesArea" class="hidden">
+            <h3 style="margin-top:18px;margin-bottom:10px">Clases disponibles</h3>
+            <div class="courses-grid" id="coursesGrid">
+              <!-- cards generadas por JS -->
+            </div>
+          </div>
+
+          <!-- Empty state -->
+          <div id="notLoggedState" style="margin-top:26px;color:var(--muted);">
+            Por favor, inicia sesión en el panel izquierdo para ver y unirte a clases en vivo o grabadas.
+          </div>
+        </section>
+      </div>
+
+      <footer class="center">
+        <div>© <span id="year"></span> AcademIQ — Plataforma de tutorías universitarias</div>
+      </footer>
+    </div>
+  </div>
+
+  <template id="courseTpl">
+    <div class="course">
+      <h3 class="c-title">Curso</h3>
+      <p class="c-desc">Descripción breve del curso.</p>
+      <div class="meta">
+        <div class="c-code">Código</div>
+        <div>
+          <button class="btn" onclick="joinCourse(event)">Unirse</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <script>
+    const demoCredentials = {user:'estudiante', pass:'academiq'};
+    const courses = [
+      {code:'MAT-110', title:'Matemáticas 110', desc:'Álgebra y fundamentos matemáticos.'},
+      {code:'MAT-111', title:'Matemáticas 111', desc:'Trigonometría y funciones.'},
+      {code:'CALC-1', title:'Cálculo I', desc:'Límites, derivadas y aplicaciones.'},
+      {code:'PROG-101', title:'Programación I', desc:'Introducción a la programación (Python).'},
+      {code:'SO-101', title:'Sistemas Operativos', desc:'Conceptos de SO y procesos.'},
+      {code:'ADM-101', title:'Administración', desc:'Principios básicos de administración.'}
+    ];
+
+    // DOM refs
+    const btnLogin = document.getElementById('btnLogin');
+    const btnDemo = document.getElementById('btnDemo');
+    const inputUser = document.getElementById('inputUser');
+    const inputPass = document.getElementById('inputPass');
+    const loginBox = document.getElementById('loginBox');
+    const loggedBox = document.getElementById('loggedBox');
+    const userSummary = document.getElementById('userSummary');
+    const userName = document.getElementById('userName');
+    const welcomeTitle = document.getElementById('welcomeTitle');
+    const welcomeSub = document.getElementById('welcomeSub');
+    const coursesArea = document.getElementById('coursesArea');
+    const coursesGrid = document.getElementById('coursesGrid');
+    const notLoggedState = document.getElementById('notLoggedState');
+    const btnLogout = document.getElementById('btnLogout');
+    const yearSpan = document.getElementById('year');
+
+    yearSpan.textContent = new Date().getFullYear();
+
+    function renderCourses(){
+      coursesGrid.innerHTML = '';
+      const tpl = document.getElementById('courseTpl');
+      courses.forEach(c =>{
+        const node = tpl.content.cloneNode(true);
+        node.querySelector('.c-title').textContent = c.title;
+        node.querySelector('.c-desc').textContent = c.desc;
+        node.querySelector('.c-code').textContent = c.code;
+        // hook join button dataset
+        node.querySelector('button').dataset.course = c.code;
+        coursesGrid.appendChild(node);
+      });
+    }
+
+    function setLoggedState(user){
+      loginBox.classList.add('hidden');
+      loggedBox.classList.remove('hidden');
+      userSummary.classList.remove('hidden');
+      userName.textContent = user;
+      welcomeTitle.textContent = `¡Hola, ${user}!`;
+      welcomeSub.textContent = 'Explora y únete a las clases disponibles.';
+      coursesArea.classList.remove('hidden');
+      notLoggedState.classList.add('hidden');
+      renderCourses();
+    }
+
+    function setLoggedOut(){
+      loginBox.classList.remove('hidden');
+      loggedBox.classList.add('hidden');
+      userSummary.classList.add('hidden');
+      userName.textContent = '';
+      welcomeTitle.textContent = 'Bienvenido/a a AcademIQ';
+      welcomeSub.textContent = 'Inicia sesión para ver tus cursos.';
+      coursesArea.classList.add('hidden');
+      notLoggedState.classList.remove('hidden');
+      coursesGrid.innerHTML = '';
+    }
+
+    btnLogin.addEventListener('click', ()=>{
+      const u = inputUser.value.trim();
+      const p = inputPass.value.trim();
+      if(!u || !p){alert('Ingrese usuario y contraseña.');return}
+      // Demo auth: acepta demo credentials or any non-empty user with pass 'academiq'
+      if((u===demoCredentials.user && p===demoCredentials.pass) || p==='academiq'){
+        setLoggedState(u);
+      }else{
+        alert('Credenciales inválidas (demo: estudiante / academiq)');
+      }
+    });
+
+    btnDemo.addEventListener('click', ()=>{
+      inputUser.value = demoCredentials.user;
+      inputPass.value = demoCredentials.pass;
+      btnLogin.click();
+    });
+
+    btnLogout.addEventListener('click', ()=>{
+      inputPass.value = '';
+      setLoggedOut();
+    });
+
+    // create class button -> simple prompt demo
+    document.getElementById('btnCreate').addEventListener('click', ()=>{
+      const name = prompt('Nombre del curso (ej: Algebra Lineal)');
+      const code = prompt('Código del curso (ej: MAT-200)');
+      const desc = prompt('Descripción corta');
+      if(name && code){
+        courses.unshift({code, title:name, desc:desc||''});
+        renderCourses();
+        alert('Curso creado (demo).');
+      }
+    });
+
+    // join action (delegated) -> shows an alert (placeholder for conectar a clase)
+    window.joinCourse = function(ev){
+      const id = ev.currentTarget.dataset.course;
+      alert('Unido a ' + id + ' (esto es una demo — aquí iría la sala / vídeo en vivo).');
+    }
+
+    // initial state
+    setLoggedOut();
+  </script>
+</body>
+</html>
